@@ -1,0 +1,20 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.idea/
+.vscode/
+dist/
+build/
+*.egg-info/
+data/*.db
+# секрети та локальна конфігурація
+.env
+.env.*
+!.env.example
