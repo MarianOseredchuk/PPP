@@ -1,0 +1,20 @@
+services:
+  api:
+    build: .
+    image: finance-tracker:1.0.0
+    container_name: finance-tracker
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      LOG_LEVEL: INFO
+      DATABASE_URL: sqlite:////app/data/finance.db
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - finance-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  finance-data:
