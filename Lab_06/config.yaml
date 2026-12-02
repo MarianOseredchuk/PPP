@@ -1,0 +1,13 @@
+alert_limit: 5000
+base_currency: UAH
+skip_invalid: true
+allowed_categories:
+  - Зарплата
+  - Стипендія
+  - Фріланс
+  - Продукти
+  - Транспорт
+  - Комунальні
+  - Розваги
+  - Здоров'я
+  - Освіта
