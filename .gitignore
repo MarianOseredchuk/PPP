@@ -1,0 +1,28 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+.idea/
+.vscode/
+dist/
+build/
+*.egg-info/
+*.db
+*.tmp
+.env
+.env.*
+!.env.example
+.claude/
+# згенеровані великі набори даних та результати запусків
+Lab_03/data/operations_*.csv
+**/output/
+**/logs/
+# матеріали курсу (не є частиною проєкту)
+матеріали для лаб/
