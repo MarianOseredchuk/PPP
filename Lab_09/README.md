@@ -40,9 +40,9 @@ python -m pytest -v                      # 17 тестів правильнос�
 | Processes (новий пул) | 2 | 0.615 | 1.71 |
 | Processes (warm pool) | 2 | 0.201 | 5.24 |
 | NumPy | – | 0.077 | 13.77 |
-| Cache (warm, місячний звіт) | – | 0.000004 | ~15 000 |
+| Cache (warm, місячний звіт, 500 000) | – | 0.000007 | ~14 500 |
 
-Bottleneck (cProfile): `Operation.month` — 500 036 викликів, 0.295 s із 0.758 s.
+Bottleneck (cProfile): `Operation.month` — 500 036 викликів, 0.317 s із 0.804 s; `monthly_statistics` — 86% часу.
 Повний CSV: [benchmarks/results/benchmark_results.csv](benchmarks/results/benchmark_results.csv), графіки — у тій самій папці.
 
 Звіт: [report/REPORT.md](report/REPORT.md). Автор: Осередчук Мар'ян, ФеП-33.
