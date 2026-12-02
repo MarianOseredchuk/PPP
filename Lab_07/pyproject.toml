@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finance-tracker"
+version = "0.7.0"
+description = "Фінансовий трекер з persistence layer: SQLite, SQLAlchemy, Alembic (Lab_07)"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Осередчук Мар'ян" }]
+dependencies = ["sqlalchemy>=2.0", "alembic>=1.13"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "pytest-cov>=5.0"]
+
+[project.scripts]
+finance-tracker = "finance_tracker.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = ["-ra"]
+filterwarnings = ["ignore:Dialect sqlite\\+pysqlite does \\*not\\* support Decimal:sqlalchemy.exc.SAWarning"]
