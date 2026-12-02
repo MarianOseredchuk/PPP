@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finance-tracker"
+version = "0.5.0"
+description = "Фінансовий трекер: імпорт/експорт, конфігурація, logging (Lab_05)"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Осередчук Мар'ян" }]
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "mypy>=1.10", "types-PyYAML"]
+
+[project.scripts]
+finance-import = "finance_tracker.main:main"
+finance-experiments = "finance_tracker.experiments:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
