@@ -54,10 +54,11 @@ def top_allocations(function: Callable[[], Any], limit: int = 5) -> list[str]:
     """Рядки коду, що виділили найбільше пам'яті."""
     tracemalloc.start()
     try:
-        function()
+        result = function()  # тримаємо посилання, щоб об'єкти не звільнилися до snapshot
         snapshot = tracemalloc.take_snapshot()
     finally:
         tracemalloc.stop()
+    del result
     return [str(stat) for stat in snapshot.statistics("lineno")[:limit]]
 
 
