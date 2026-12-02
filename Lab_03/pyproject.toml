@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finance-tracker"
+version = "0.3.0"
+description = "Фінансовий трекер: ітератори, генератори та потокова обробка (Lab_03)"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Осередчук Мар'ян" }]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
+
+[project.scripts]
+finance-tracker = "finance_tracker.main:main"
+finance-experiments = "finance_tracker.experiments:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
