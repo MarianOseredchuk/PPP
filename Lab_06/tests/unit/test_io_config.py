@@ -50,11 +50,20 @@ def test_missing_columns_and_file(tmp_path: Path, config: AppConfig) -> None:
 
 
 def test_json_export_roundtrip(tmp_path: Path) -> None:
-    items = [Income(1, date(2026, 1, 1), "Зарплата", Decimal("5")), Expense(2, date(2026, 1, 2), "Продукти", Decimal("2"))]
+    items = [
+        Income(1, date(2026, 1, 1), "Зарплата", Decimal("5")),
+        Expense(2, date(2026, 1, 2), "Продукти", Decimal("2")),
+    ]
     path = export_json(items, tmp_path / "out" / "t.json")
     data = json.loads(path.read_text(encoding="utf-8"))
-    assert data[1] == {"id": 2, "date": "2026-01-02", "category": "Продукти", "amount": "2.00",
-                       "type": "expense", "description": ""}
+    assert data[1] == {
+        "id": 2,
+        "date": "2026-01-02",
+        "category": "Продукти",
+        "amount": "2.00",
+        "type": "expense",
+        "description": "",
+    }
     assert not (tmp_path / "out" / "t.json.tmp").exists()
 
 
@@ -81,9 +90,14 @@ def test_env_removed_uses_default(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.mark.parametrize(
     ("content", "message"),
-    [("allowed_categories: []", "non-empty"), ("alert_limit: -1", "positive"),
-     ("alert_limit: abc", "number"), ("- just a list", "mapping"), ("a: [", "invalid YAML"),
-     ("base_currency: HRYVNIA", "currency")],
+    [
+        ("allowed_categories: []", "non-empty"),
+        ("alert_limit: -1", "positive"),
+        ("alert_limit: abc", "number"),
+        ("- just a list", "mapping"),
+        ("a: [", "invalid YAML"),
+        ("base_currency: HRYVNIA", "currency"),
+    ],
 )
 def test_invalid_config(tmp_path: Path, content: str, message: str) -> None:
     path = tmp_path / "c.yaml"

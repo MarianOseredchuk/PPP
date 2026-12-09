@@ -46,18 +46,14 @@ def filter_operations(operations: list[Operation], **criteria: Any) -> list[Oper
     if "category" in criteria:
         result = filter_items(result, make_category_filter(criteria["category"]))
     if "min_amount" in criteria or "max_amount" in criteria:
-        amount_filter = make_amount_filter(
-            criteria.get("min_amount", 0.0), criteria.get("max_amount", float("inf"))
-        )
+        amount_filter = make_amount_filter(criteria.get("min_amount", 0.0), criteria.get("max_amount", float("inf")))
         result = filter_items(result, amount_filter)
     if "month" in criteria:
         result = [op for op in result if op.date.strftime("%Y-%m") == criteria["month"]]
     return result
 
 
-def sort_operations(
-    operations: list[Operation], key: str = "date", reverse: bool = False
-) -> list[Operation]:
+def sort_operations(operations: list[Operation], key: str = "date", reverse: bool = False) -> list[Operation]:
     """Універсальне сортування — O(n log n). key: date | amount | category."""
     key_functions: dict[str, Callable[[Operation], Any]] = {
         "date": lambda op: op.date,

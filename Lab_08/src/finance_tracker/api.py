@@ -4,7 +4,7 @@ from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from datetime import date
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Any
 
 import httpx
 from fastapi import APIRouter, Depends, FastAPI, Query, Request, Response, status
@@ -39,7 +39,7 @@ from finance_tracker.services import (
     monthly_statistics,
 )
 
-ERRORS = {404: {"model": ErrorResponse}, 422: {"description": "Validation error"}}
+ERRORS: dict[int | str, dict[str, Any]] = {404: {"model": ErrorResponse}, 422: {"description": "Validation error"}}
 
 
 def get_session(request: Request) -> Iterator[Session]:
@@ -73,7 +73,7 @@ def list_operations(
 ) -> OperationPage:
     repository = FinancialOperationRepository(session)
     filters = {"op_type": type.value if type else None, "category_id": category_id, "start": start, "end": end}
-    items = repository.list(**filters, limit=limit, offset=offset, order_by=sort.value)  # type: ignore[arg-type]
+    items = repository.search(**filters, limit=limit, offset=offset, order_by=sort.value)  # type: ignore[arg-type]
     return OperationPage(
         total=repository.count(**filters),  # type: ignore[arg-type]
         limit=limit,
@@ -151,14 +151,17 @@ async def converted_balance(
     summary_data = await StatisticsAggregator(request.app.state.database.session_factory).summary()
     rate = await client.get_rate(currency)
     return ConvertedBalance(
-        balance_uah=summary_data.balance, currency=currency.upper(), rate=rate,
-        converted=(summary_data.balance / rate).quantize(Decimal("0.01")), source="bank.gov.ua",
+        balance_uah=summary_data.balance,
+        currency=currency.upper(),
+        rate=rate,
+        converted=(summary_data.balance / rate).quantize(Decimal("0.01")),
+        source="bank.gov.ua",
     )
 
 
 @misc.get("/categories", response_model=list[CategoryRead], tags=["categories"])
 def list_categories(session: SessionDep) -> list[CategoryRead]:
-    return [CategoryRead.model_validate(c) for c in CategoryRepository(session).list()]
+    return [CategoryRead.model_validate(c) for c in CategoryRepository(session).list_all()]
 
 
 @misc.get("/health", tags=["health"])

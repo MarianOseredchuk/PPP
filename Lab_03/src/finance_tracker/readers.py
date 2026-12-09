@@ -7,8 +7,7 @@ from pathlib import Path
 def read_lines(path: Path) -> Iterator[str]:
     """Читає файл рядок за рядком, не завантажуючи його в пам'ять повністю."""
     with path.open(encoding="utf-8") as file:
-        for line in file:
-            yield line
+        yield from file  # file object — iterable рядків
 
 
 def clean_lines(lines: Iterator[str]) -> Iterator[str]:

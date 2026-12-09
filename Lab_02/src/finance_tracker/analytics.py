@@ -1,6 +1,6 @@
 """Агрегація та статистика: доходи, витрати, баланс, Counter, deque."""
 
-from collections import Counter, deque
+from collections import Counter, defaultdict, deque
 from statistics import mean, median
 
 from finance_tracker.decorators import timer
@@ -21,12 +21,13 @@ def balance(operations: list[Operation]) -> float:
 
 @timer
 def expenses_by_category(operations: list[Operation]) -> dict[str, float]:
-    """Сума витрат за категоріями (dict comprehension поверх Counter)."""
-    totals: Counter[str] = Counter()
+    """Сума витрат за категоріями (defaultdict + dict comprehension), від найбільшої."""
+    totals: defaultdict[str, float] = defaultdict(float)
     for op in operations:
         if op.type is OperationType.EXPENSE:
             totals[op.category] += op.amount
-    return {category: round(amount, 2) for category, amount in totals.most_common()}
+    ordered = sorted(totals.items(), key=lambda item: item[1], reverse=True)
+    return {category: round(amount, 2) for category, amount in ordered}
 
 
 def largest_expense(operations: list[Operation]) -> Operation | None:

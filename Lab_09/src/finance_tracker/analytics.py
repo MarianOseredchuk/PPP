@@ -176,8 +176,9 @@ def build_report_numpy(data: OperationArrays) -> FinancialReport:
         count=len(data),
         by_category={CATEGORIES[i]: float(v) for i, v in enumerate(by_category_values) if v},
         monthly={
-            month_label(code): MonthStats(float(month_income[i]), float(month_expenses[i]),
-                                          int(month_counts[i]), float(month_sq[i]))
+            month_label(code): MonthStats(
+                float(month_income[i]), float(month_expenses[i]), int(month_counts[i]), float(month_sq[i])
+            )
             for i, code in enumerate(months)
         },
     )

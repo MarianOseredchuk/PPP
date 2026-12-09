@@ -29,7 +29,10 @@ def test_full_financial_report_flow(tmp_path: Path) -> None:
 
     assert len(imported.transactions) == 7 and len(imported.errors) == 3
     assert service.report() == {
-        "income": "35000.00", "expenses": "10610.50", "balance": "24389.50", "status": "healthy",
+        "income": "35000.00",
+        "expenses": "10610.50",
+        "balance": "24389.50",
+        "status": "healthy",
         "by_category": {"Комунальні": "6200.00", "Продукти": "3990.50", "Транспорт": "420.00"},
     }
     out = export_json(service.repository.list_all(), tmp_path / "report.json")
@@ -37,7 +40,9 @@ def test_full_financial_report_flow(tmp_path: Path) -> None:
     repository.close()
 
 
-def test_sqlite_repository_persists_between_instances(tmp_path: Path, sqlite_repository: SqliteTransactionRepository) -> None:
+def test_sqlite_repository_persists_between_instances(
+    tmp_path: Path, sqlite_repository: SqliteTransactionRepository
+) -> None:
     service = FinancialService(sqlite_repository, Mock(), load_config())
     service.add_income(date(2026, 1, 1), "Зарплата", "100")
     service.add_expense(date(2026, 1, 2), "Продукти", "30")
@@ -58,7 +63,8 @@ def test_main_entry_point(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsy
         (tmp_path / name).write_text((ROOT / name).read_text(encoding="utf-8"), encoding="utf-8")
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / "transactions.csv").write_text(
-        (ROOT / "data" / "transactions.csv").read_text(encoding="utf-8"), encoding="utf-8")
+        (ROOT / "data" / "transactions.csv").read_text(encoding="utf-8"), encoding="utf-8"
+    )
     monkeypatch.chdir(tmp_path)
     main()
     output = capsys.readouterr().out

@@ -19,9 +19,16 @@ def generate_csv(path: Path, count: int, seed: int = 42, invalid_ratio: float = 
         for index in range(count):
             day = start + timedelta(days=index // per_day)
             if rng.random() < invalid_ratio:
-                file.write(rng.choice((f"{day},Продукти,-50,expense,bad amount\n", "broken line\n",
-                                       f"{day},Транспорт,abc,expense,not a number\n",
-                                       f"{day},Розваги,100,unknown,bad type\n")))
+                file.write(
+                    rng.choice(
+                        (
+                            f"{day},Продукти,-50,expense,bad amount\n",
+                            "broken line\n",
+                            f"{day},Транспорт,abc,expense,not a number\n",
+                            f"{day},Розваги,100,unknown,bad type\n",
+                        )
+                    )
+                )
                 continue
             if rng.random() < 0.15:
                 category, amount, op_type = rng.choice(INCOME), rng.uniform(1000, 30000), "income"

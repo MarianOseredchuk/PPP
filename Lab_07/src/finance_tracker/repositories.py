@@ -40,7 +40,7 @@ class CategoryRepository:
     def get_or_create(self, name: str, kind: str = "expense") -> Category:
         return self.get_by_name(name) or self.create(name, kind)
 
-    def list(self) -> list[Category]:
+    def list_all(self) -> list[Category]:
         return list(self.session.scalars(select(Category).order_by(Category.name)))
 
     def delete(self, category_id: int) -> None:
@@ -56,9 +56,7 @@ class FinancialOperationRepository:
     def create(
         self, on: date, category: Category, amount: Decimal, op_type: str, description: str | None = None
     ) -> FinancialOperation:
-        operation = FinancialOperation(
-            date=on, category=category, amount=amount, type=op_type, description=description
-        )
+        operation = FinancialOperation(date=on, category=category, amount=amount, type=op_type, description=description)
         self.session.add(operation)
         self.session.flush()
         return operation
@@ -69,7 +67,7 @@ class FinancialOperationRepository:
             raise NotFoundError("FinancialOperation", operation_id)
         return operation
 
-    def list(
+    def search(
         self,
         *,
         op_type: str | None = None,

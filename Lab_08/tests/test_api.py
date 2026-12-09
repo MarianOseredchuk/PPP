@@ -7,8 +7,16 @@ def test_health(client: TestClient) -> None:
 
 
 def test_create_operation_returns_201(client: TestClient) -> None:
-    response = client.post("/operations", json={"date": "2026-09-02", "category": "продукти",
-                                                 "amount": "99.90", "type": "expense", "description": "Хліб"})
+    response = client.post(
+        "/operations",
+        json={
+            "date": "2026-09-02",
+            "category": "продукти",
+            "amount": "99.90",
+            "type": "expense",
+            "description": "Хліб",
+        },
+    )
     assert response.status_code == 201
     body = response.json()
     assert body["category"] == "Продукти"

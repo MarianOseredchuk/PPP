@@ -8,6 +8,7 @@ import os
 import statistics
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -32,18 +33,16 @@ def run() -> list[dict[str, Any]]:
         arrays = OperationArrays.from_operations(operations)
         reference = build_report(operations)
         experiments: list[tuple[str, int | str, Callable[[], Any]]] = [
-            ("Baseline", 1, lambda: build_report(operations)),
-            ("Single-pass", 1, lambda: single_pass_report(operations)),
+            ("Baseline", 1, partial(build_report, operations)),
+            ("Single-pass", 1, partial(single_pass_report, operations)),
         ]
-        experiments += [("Threads", w, lambda w=w: report_threads(operations, w)) for w in WORKERS]
-        experiments += [("Processes", w, lambda w=w: report_processes(arrays, w)) for w in WORKERS]
+        experiments += [("Threads", w, partial(report_threads, operations, w)) for w in WORKERS]
+        experiments += [("Processes", w, partial(report_processes, arrays, w)) for w in WORKERS]
         pools = {w: ProcessPoolExecutor(max_workers=w) for w in WORKERS}
         for pool in pools.values():  # прогрів: процеси запущено до вимірювання
             list(pool.map(abs, range(len(WORKERS) * 4)))
-        experiments += [
-            ("Processes warm", w, lambda w=w: report_processes(arrays, w, executor=pools[w])) for w in WORKERS
-        ]
-        experiments.append(("NumPy", "-", lambda: build_report_numpy(arrays)))
+        experiments += [("Processes warm", w, partial(report_processes, arrays, w, executor=pools[w])) for w in WORKERS]
+        experiments.append(("NumPy", "-", partial(build_report_numpy, arrays)))
 
         base_mean = 0.0
         for method, workers, function in experiments:
@@ -52,27 +51,51 @@ def run() -> list[dict[str, Any]]:
             _, peak = peak_memory_mb(function) if not method.startswith("Processes") else (None, float("nan"))
             if method == "Baseline":
                 base_mean = m.mean
-            rows.append({"dataset": size, "method": method, "workers": workers,
-                         **{f"run{i + 1}": round(t, 5) for i, t in enumerate(m.times)},
-                         "mean": round(m.mean, 5), "stdev": round(m.stdev, 5),
-                         "peak_mb": round(peak, 3), "speedup": round(base_mean / m.mean, 2)})
+            rows.append(
+                {
+                    "dataset": size,
+                    "method": method,
+                    "workers": workers,
+                    **{f"run{i + 1}": round(t, 5) for i, t in enumerate(m.times)},
+                    "mean": round(m.mean, 5),
+                    "stdev": round(m.stdev, 5),
+                    "peak_mb": round(peak, 3),
+                    "speedup": round(base_mean / m.mean, 2),
+                }
+            )
             print(f"{size:>9,} {method:15} {workers!s:>3}  mean={m.mean:.4f}s  speedup={base_mean / m.mean:.2f}x")
         for pool in pools.values():
             pool.shutdown()
 
         service = FinanceService(operations)
         period = month_bounds(2024, 6)
-        cold = measure(lambda: service.report_uncached(period), repeats=REPEATS)
+        cold = measure(partial(service.report_uncached, period), repeats=REPEATS)
         service.report(period)
-        warm = measure(lambda: service.report(period), repeats=REPEATS)
-        rows.append({"dataset": size, "method": "Cache cold", "workers": "-",
-                     **{f"run{i + 1}": round(t, 6) for i, t in enumerate(cold.times)},
-                     "mean": round(cold.mean, 6), "stdev": round(cold.stdev, 6), "peak_mb": float("nan"),
-                     "speedup": 1.0})
-        rows.append({"dataset": size, "method": "Cache warm", "workers": "-",
-                     **{f"run{i + 1}": round(t, 7) for i, t in enumerate(warm.times)},
-                     "mean": round(warm.mean, 7), "stdev": round(warm.stdev, 7), "peak_mb": float("nan"),
-                     "speedup": round(cold.mean / warm.mean, 1)})
+        warm = measure(partial(service.report, period), repeats=REPEATS)
+        rows.append(
+            {
+                "dataset": size,
+                "method": "Cache cold",
+                "workers": "-",
+                **{f"run{i + 1}": round(t, 6) for i, t in enumerate(cold.times)},
+                "mean": round(cold.mean, 6),
+                "stdev": round(cold.stdev, 6),
+                "peak_mb": float("nan"),
+                "speedup": 1.0,
+            }
+        )
+        rows.append(
+            {
+                "dataset": size,
+                "method": "Cache warm",
+                "workers": "-",
+                **{f"run{i + 1}": round(t, 7) for i, t in enumerate(warm.times)},
+                "mean": round(warm.mean, 7),
+                "stdev": round(warm.stdev, 7),
+                "peak_mb": float("nan"),
+                "speedup": round(cold.mean / warm.mean, 1),
+            }
+        )
     return rows
 
 
@@ -96,11 +119,19 @@ def plot(rows: list[dict[str, Any]]) -> None:
     methods = ["Baseline", "Single-pass", "Threads", "Processes", "NumPy"]
     fig, ax = plt.subplots(figsize=(8, 4.5))
     for method in methods:
-        points = [(r["dataset"], r["mean"]) for r in rows
-                  if r["method"] == method and r["workers"] in (1, 4, "-")
-                  and (method not in ("Threads", "Processes") or r["workers"] == 4)]
-        ax.plot([p[0] for p in points], [p[1] for p in points], marker="o",
-                label=method + (" x4" if method in ("Threads", "Processes") else ""))
+        points = [
+            (r["dataset"], r["mean"])
+            for r in rows
+            if r["method"] == method
+            and r["workers"] in (1, 4, "-")
+            and (method not in ("Threads", "Processes") or r["workers"] == 4)
+        ]
+        ax.plot(
+            [p[0] for p in points],
+            [p[1] for p in points],
+            marker="o",
+            label=method + (" x4" if method in ("Threads", "Processes") else ""),
+        )
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlabel("Кількість операцій")
@@ -139,5 +170,9 @@ if __name__ == "__main__":
     print(f"Найкраща реалізація для {max(SIZES):,}: {best['method']} ({best['speedup']}x)")
     for method in ("Processes", "Processes warm"):
         best_proc = max((r for r in largest if r["method"] == method), key=lambda r: r["speedup"])
-        print(f"{method}: оптимально workers={best_proc['workers']} ({best_proc['speedup']}x); медіана по розмірах "
-              f"(4 workers): {statistics.median(r['speedup'] for r in results if r['method'] == method and r['workers'] == 4)}")
+        speedups = [r["speedup"] for r in results if r["method"] == method and r["workers"] == 4]
+        median_speedup = statistics.median(speedups)
+        print(
+            f"{method}: оптимально workers={best_proc['workers']} ({best_proc['speedup']}x); медіана по розмірах "
+            f"(4 workers): {median_speedup}"
+        )

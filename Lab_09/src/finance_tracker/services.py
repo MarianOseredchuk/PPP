@@ -5,10 +5,10 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import date
 
+from finance_tracker.analytics import FinancialReport
 from finance_tracker.caching import Period, ReportCache
 from finance_tracker.models import Operation, OperationType
 from finance_tracker.parallel import single_pass_report
-from finance_tracker.analytics import FinancialReport
 
 
 class FinanceService:

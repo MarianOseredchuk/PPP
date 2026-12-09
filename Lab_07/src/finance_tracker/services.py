@@ -46,8 +46,9 @@ class FinanceService:
                 data.date, category, Decimal(data.amount), data.type, data.description
             )
 
-    def update_operation(self, operation_id: int, amount: Decimal | None = None,
-                         description: str | None = None, on: date | None = None) -> FinancialOperation:
+    def update_operation(
+        self, operation_id: int, amount: Decimal | None = None, description: str | None = None, on: date | None = None
+    ) -> FinancialOperation:
         if amount is not None and amount <= 0:
             raise ValidationError("amount must be positive")
         with session_scope(self.session_factory) as session:
@@ -61,7 +62,7 @@ class FinanceService:
 
     def list_operations(self, **filters: object) -> list[FinancialOperation]:
         with session_scope(self.session_factory) as session:
-            return FinancialOperationRepository(session).list(**filters)  # type: ignore[arg-type]
+            return FinancialOperationRepository(session).search(**filters)  # type: ignore[arg-type]
 
     def total_income(self, start: date | None = None, end: date | None = None) -> Decimal:
         with session_scope(self.session_factory) as session:

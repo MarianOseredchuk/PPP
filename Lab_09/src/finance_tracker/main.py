@@ -64,7 +64,9 @@ def main(size: int = 500_000) -> None:
         m = measure(function, repeats=3)
         if reference is None:
             reference, base_time = m.result, m.mean
-        print(f"{name:26}{m.mean:>10.4f}{m.stdev:>9.4f}{base_time / m.mean:>8.2f}x  {reports_equal(m.result, reference)}")
+        print(
+            f"{name:26}{m.mean:>10.4f}{m.stdev:>9.4f}{base_time / m.mean:>8.2f}x  {reports_equal(m.result, reference)}"
+        )
     pool.shutdown()
 
     print("\n--- Caching звітів за місяць ---")
@@ -73,12 +75,18 @@ def main(size: int = 500_000) -> None:
     cold = measure(lambda: service.report_uncached(period), repeats=3, warmup=0)
     service.report(period)
     warm = measure(lambda: service.report(period), repeats=3, warmup=0)
-    print(f"cold {cold.mean * 1000:.2f} ms, warm {warm.mean * 1000:.4f} ms, "
-          f"hits={service.cache.stats.hits}, misses={service.cache.stats.misses}")
+    print(
+        f"cold {cold.mean * 1000:.2f} ms, warm {warm.mean * 1000:.4f} ms, "
+        f"hits={service.cache.stats.hits}, misses={service.cache.stats.misses}"
+    )
     service.add(date(2024, 6, 15), "Продукти", 100.0, OperationType.EXPENSE)
-    print(f"після add() у червні: period у кеші = {period in service.cache}, "
-          f"invalidations={service.cache.stats.invalidations}")
-    print(f"повторний звіт = свіжий розрахунок: {reports_equal(service.report(period), service.report_uncached(period))}")
+    print(
+        f"після add() у червні: period у кеші = {period in service.cache}, "
+        f"invalidations={service.cache.stats.invalidations}"
+    )
+    print(
+        f"повторний звіт = свіжий розрахунок: {reports_equal(service.report(period), service.report_uncached(period))}"
+    )
 
     print("\n--- Synchronization (8 потоків x 1000 інкрементів, очікується 8000) ---")
     print(f"без Lock: {count_with_threads(use_lock=False)};  з Lock: {count_with_threads(use_lock=True)}")
@@ -92,9 +100,14 @@ def main(size: int = 500_000) -> None:
         remote_seq = measure(lambda: import_files_sequential(paths, loader), repeats=1, warmup=0)
         remote_thr = measure(lambda: import_files_threaded(paths, 8, loader), repeats=1, warmup=0)
         same = [op.id for op in local_thr.result] == [op.id for op in local_seq.result]
-        print(f"локальний диск: sequential {local_seq.mean:.3f} s, threads {local_thr.mean:.3f} s; порядок збережено: {same}")
-        print(f"віддалене сховище (0.25 s/файл): sequential {remote_seq.mean:.3f} s, threads {remote_thr.mean:.3f} s "
-              f"(speedup {remote_seq.mean / remote_thr.mean:.1f}x)")
+        print(
+            f"локальний диск: sequential {local_seq.mean:.3f} s, threads {local_thr.mean:.3f} s; "
+            f"порядок збережено: {same}"
+        )
+        print(
+            f"віддалене сховище (0.25 s/файл): sequential {remote_seq.mean:.3f} s, threads {remote_thr.mean:.3f} s "
+            f"(speedup {remote_seq.mean / remote_thr.mean:.1f}x)"
+        )
 
 
 if __name__ == "__main__":

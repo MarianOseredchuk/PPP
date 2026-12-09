@@ -53,13 +53,21 @@ class ImportService:
 
     def run(self) -> ImportStatistics:
         output = self.config.output
-        logger.info("Import started: input=%s mode=%s", self.config.input.path.name,
-                    "tolerant" if self.config.validation.skip_invalid else "strict")
+        logger.info(
+            "Import started: input=%s mode=%s",
+            self.config.input.path.name,
+            "tolerant" if self.config.validation.skip_invalid else "strict",
+        )
         with OperationTimer("import and export"):
             exported = self.exporter.export(self.iter_valid(), output.json_path)
         if self.stats.errors:
             export_errors(self.stats.errors, output.errors_path)
         export_summary(self.stats.to_dict(), output.summary_path)
-        logger.info("Import finished: total=%s valid=%s invalid=%s exported=%s",
-                    self.stats.total, self.stats.valid, self.stats.invalid, exported)
+        logger.info(
+            "Import finished: total=%s valid=%s invalid=%s exported=%s",
+            self.stats.total,
+            self.stats.valid,
+            self.stats.invalid,
+            exported,
+        )
         return self.stats

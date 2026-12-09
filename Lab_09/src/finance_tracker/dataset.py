@@ -37,8 +37,10 @@ def write_csv(operations: list[Operation], path: Path) -> Path:
 
 def split_to_files(operations: list[Operation], directory: Path, parts: int) -> list[Path]:
     size = -(-len(operations) // parts)
-    return [write_csv(operations[i * size:(i + 1) * size], directory / f"operations_part{i + 1}.csv")
-            for i in range(parts)]
+    return [
+        write_csv(operations[i * size : (i + 1) * size], directory / f"operations_part{i + 1}.csv")
+        for i in range(parts)
+    ]
 
 
 def read_csv(path: Path) -> list[Operation]:

@@ -18,8 +18,13 @@ SEED = [
     {"date": "2026-10-03", "category": "Продукти", "amount": "2300", "type": "expense"},
     {"date": "2026-10-08", "category": "Розваги", "amount": "1200", "type": "expense"},
 ]
-STAT_ENDPOINTS = ["/statistics/income", "/statistics/expenses", "/statistics/balance",
-                  "/statistics/categories", "/statistics/monthly"]
+STAT_ENDPOINTS = [
+    "/statistics/income",
+    "/statistics/expenses",
+    "/statistics/balance",
+    "/statistics/categories",
+    "/statistics/monthly",
+]
 
 
 async def main(base_url: str = "http://127.0.0.1:8000") -> None:

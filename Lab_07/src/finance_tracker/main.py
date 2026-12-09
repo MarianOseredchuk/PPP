@@ -53,8 +53,9 @@ def main() -> None:
     print("  ", created, created.description)
 
     print("== READ (витрати жовтня, сортування за сумою) ==")
-    for op in service.list_operations(op_type="expense", start=date(2026, 10, 1), end=date(2026, 10, 31),
-                                      order_by="amount"):
+    for op in service.list_operations(
+        op_type="expense", start=date(2026, 10, 1), end=date(2026, 10, 31), order_by="amount"
+    ):
         print(f"   #{op.id:<3}{op.date} {op.category.name:12}{op.amount:>10}  {op.description or ''}")
 
     print("== UPDATE ==")
@@ -82,11 +83,15 @@ def main() -> None:
     with db_api.connect(db_file) as connection:
         for row in db_api.select_operations(connection, "Продукти", date(2026, 9, 1), date(2026, 9, 30)):
             print("  ", dict(row))
-        print("DB-API: SUM + GROUP BY за жовтень:", db_api.sum_by_category(connection, date(2026, 10, 1),
-                                                                            date(2026, 10, 31)))
+        print(
+            "DB-API: SUM + GROUP BY за жовтень:",
+            db_api.sum_by_category(connection, date(2026, 10, 1), date(2026, 10, 31)),
+        )
         before = connection.execute("SELECT COUNT(*) FROM financial_operations").fetchone()[0]
-        bad_batch = [db_api.OperationRow("2026-11-01", "Продукти", "100", "expense"),
-                     db_api.OperationRow("2026-11-02", "Продукти", "-5", "expense")]
+        bad_batch = [
+            db_api.OperationRow("2026-11-01", "Продукти", "100", "expense"),
+            db_api.OperationRow("2026-11-02", "Продукти", "-5", "expense"),
+        ]
         try:
             db_api.batch_import(connection, bad_batch)
         except ValueError as error:

@@ -78,4 +78,4 @@ def test_cascade_delete_category(session: Session) -> None:
     category = categories.create("Розваги")
     operations.create(date(2026, 1, 1), category, Decimal("10"), "expense")
     categories.delete(category.id)
-    assert operations.list() == []
+    assert operations.search() == []

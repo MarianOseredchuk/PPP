@@ -2,12 +2,22 @@
 
 import random
 import timeit
+from functools import partial
 
 from finance_tracker.data import generate_operations
+from finance_tracker.models import Operation
 from finance_tracker.processors import build_index, find_linear
 
 SIZES = (1_000, 10_000, 100_000)
 LOOKUPS = 200
+
+
+def search_list(operations: list[Operation], targets: list[int]) -> list[Operation | None]:
+    return [find_linear(operations, t) for t in targets]
+
+
+def search_dict(index: dict[int, Operation], targets: list[int]) -> list[Operation | None]:
+    return [index.get(t) for t in targets]
 
 
 def run() -> None:
@@ -19,14 +29,9 @@ def run() -> None:
         rng = random.Random(1)
         targets = [rng.randint(1, size) for _ in range(LOOKUPS)]
 
-        list_time = min(
-            timeit.repeat(lambda: [find_linear(operations, t) for t in targets], number=1, repeat=5)
-        )
-        dict_time = min(timeit.repeat(lambda: [index.get(t) for t in targets], number=1, repeat=5))
-        print(
-            f"{size:>10,} | {list_time * 1000:>16.3f} | {dict_time * 1000:>16.4f} | "
-            f"{list_time / dict_time:>8.0f}x"
-        )
+        list_time = min(timeit.repeat(partial(search_list, operations, targets), number=1, repeat=5))
+        dict_time = min(timeit.repeat(partial(search_dict, index, targets), number=1, repeat=5))
+        print(f"{size:>10,} | {list_time * 1000:>16.3f} | {dict_time * 1000:>16.4f} | {list_time / dict_time:>8.0f}x")
 
     print(f"\nПеревірка належності категорії ({LOOKUPS * 100} перевірок):")
     categories_list = [f"cat{i}" for i in range(1000)]

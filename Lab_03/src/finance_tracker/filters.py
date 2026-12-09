@@ -21,9 +21,7 @@ def filter_expenses(
     return (
         op
         for op in operations
-        if op.type is OperationType.EXPENSE
-        and op.amount >= threshold
-        and (category is None or op.category == category)
+        if op.type is OperationType.EXPENSE and op.amount >= threshold and (category is None or op.category == category)
     )
 
 

@@ -74,14 +74,20 @@ def test_processes_equal_baseline(operations: list[Operation], reference: Financ
 
 
 def test_reports_equal_detects_difference(reference: FinancialReport) -> None:
-    other = FinancialReport(income=reference.income + 1, expenses=reference.expenses, count=reference.count,
-                            by_category=reference.by_category, monthly=reference.monthly)
+    other = FinancialReport(
+        income=reference.income + 1,
+        expenses=reference.expenses,
+        count=reference.count,
+        by_category=reference.by_category,
+        monthly=reference.monthly,
+    )
     assert not reports_equal(other, reference)
 
 
 def test_empty_dataset() -> None:
-    empty = OperationArrays(np.array([]), np.array([], dtype=bool), np.array([], dtype=np.int16),
-                            np.array([], dtype=np.int32))
+    empty = OperationArrays(
+        np.array([]), np.array([], dtype=bool), np.array([], dtype=np.int16), np.array([], dtype=np.int32)
+    )
     assert build_report_numpy(empty).balance == 0
     assert build_report([]).balance == 0
 

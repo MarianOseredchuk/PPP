@@ -39,12 +39,18 @@ class OperationService:
         self.operations.delete(operation_id)
 
 
-def category_statistics(session: Session, start: date | None = None, end: date | None = None) -> list[CategoryStatistic]:
+def category_statistics(
+    session: Session, start: date | None = None, end: date | None = None
+) -> list[CategoryStatistic]:
     rows = FinancialOperationRepository(session).expenses_by_category(start, end)
     total = sum((amount for _, amount, _ in rows), Decimal("0"))
     return [
-        CategoryStatistic(category=name, total=amount, count=count,
-                          share_percent=round(float(amount / total * 100), 2) if total else 0.0)
+        CategoryStatistic(
+            category=name,
+            total=amount,
+            count=count,
+            share_percent=round(float(amount / total * 100), 2) if total else 0.0,
+        )
         for name, amount, count in rows
     ]
 
@@ -77,9 +83,11 @@ class StatisticsAggregator:
     async def summary(self, start: date | None = None, end: date | None = None) -> SummaryResponse:
         started = time.perf_counter()
         income_task = asyncio.create_task(
-            self._run(lambda s: FinancialOperationRepository(s).total("income", start, end)), name="income")
+            self._run(lambda s: FinancialOperationRepository(s).total("income", start, end)), name="income"
+        )
         expense_task = asyncio.create_task(
-            self._run(lambda s: FinancialOperationRepository(s).total("expense", start, end)), name="expenses")
+            self._run(lambda s: FinancialOperationRepository(s).total("expense", start, end)), name="expenses"
+        )
         income, expenses, categories, monthly = await asyncio.gather(
             income_task,
             expense_task,
@@ -87,6 +95,10 @@ class StatisticsAggregator:
             self._run(lambda s: monthly_statistics(s, start, end)),
         )
         return SummaryResponse(
-            income=income, expenses=expenses, balance=income - expenses, categories=categories, monthly=monthly,
+            income=income,
+            expenses=expenses,
+            balance=income - expenses,
+            categories=categories,
+            monthly=monthly,
             elapsed_ms=round((time.perf_counter() - started) * 1000, 2),
         )

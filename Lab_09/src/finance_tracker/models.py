@@ -16,8 +16,16 @@ class OperationType(StrEnum):
 
 
 CATEGORIES: tuple[str, ...] = (
-    "Зарплата", "Стипендія", "Фріланс",  # income
-    "Продукти", "Транспорт", "Комунальні", "Розваги", "Здоров'я", "Одяг", "Освіта",  # expense
+    "Зарплата",
+    "Стипендія",
+    "Фріланс",  # income
+    "Продукти",
+    "Транспорт",
+    "Комунальні",
+    "Розваги",
+    "Здоров'я",
+    "Одяг",
+    "Освіта",  # expense
 )
 INCOME_CATEGORIES = CATEGORIES[:3]
 EXPENSE_CATEGORIES = CATEGORIES[3:]
@@ -50,12 +58,15 @@ class OperationArrays:
         index = {name: i for i, name in enumerate(CATEGORIES)}
         return cls(
             amounts=np.fromiter((op.amount for op in operations), dtype=np.float64, count=len(operations)),
-            is_income=np.fromiter((op.type is OperationType.INCOME for op in operations), dtype=np.bool_,
-                                  count=len(operations)),
-            category_codes=np.fromiter((index[op.category] for op in operations), dtype=np.int16,
-                                       count=len(operations)),
-            month_codes=np.fromiter((op.date.year * 12 + op.date.month - 1 for op in operations), dtype=np.int32,
-                                    count=len(operations)),
+            is_income=np.fromiter(
+                (op.type is OperationType.INCOME for op in operations), dtype=np.bool_, count=len(operations)
+            ),
+            category_codes=np.fromiter(
+                (index[op.category] for op in operations), dtype=np.int16, count=len(operations)
+            ),
+            month_codes=np.fromiter(
+                (op.date.year * 12 + op.date.month - 1 for op in operations), dtype=np.int32, count=len(operations)
+            ),
         )
 
     def __len__(self) -> int:

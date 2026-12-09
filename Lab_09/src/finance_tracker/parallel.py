@@ -41,8 +41,9 @@ def single_pass_report(operations: list[Operation]) -> FinancialReport:
     return report
 
 
-def columnar_report(amounts: list[float], is_income: list[bool], categories: list[int],
-                    months: list[int]) -> FinancialReport:
+def columnar_report(
+    amounts: list[float], is_income: list[bool], categories: list[int], months: list[int]
+) -> FinancialReport:
     """Той самий алгоритм над колонками (Python-цикл). Виконується у дочірньому процесі."""
     report = FinancialReport(count=len(amounts))
     by_category = [0.0] * len(CATEGORIES)
@@ -110,8 +111,9 @@ def import_files_sequential(paths: list[Path], loader: Callable[[Path], list[Ope
     return result
 
 
-def import_files_threaded(paths: list[Path], workers: int,
-                          loader: Callable[[Path], list[Operation]] = read_csv) -> list[Operation]:
+def import_files_threaded(
+    paths: list[Path], workers: int, loader: Callable[[Path], list[Operation]] = read_csv
+) -> list[Operation]:
     """Паралельний імпорт кількох файлів; порядок результатів збігається з порядком файлів."""
     with ThreadPoolExecutor(max_workers=workers) as executor:
         parts = list(executor.map(loader, paths))

@@ -91,8 +91,9 @@ async def test_converted_balance_endpoint_with_asgi_transport(tmp_path: Path) ->
     async with app.router.lifespan_context(app):
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-            await client.post("/operations", json={"date": "2026-09-01", "category": "Зарплата",
-                                                   "amount": "4125", "type": "income"})
+            await client.post(
+                "/operations", json={"date": "2026-09-01", "category": "Зарплата", "amount": "4125", "type": "income"}
+            )
             response = await client.get("/statistics/balance/converted", params={"currency": "usd"})
     await external.aclose()
     assert response.status_code == 200

@@ -26,8 +26,13 @@ CATEGORIES = ["Зарплата", "Продукти", "Транспорт", "К�
 def write_dataset(path: Path, valid: int, invalid: int, seed: int = 1) -> Path:
     rng = random.Random(seed)
     rows = [
-        [f"2026-0{rng.randint(1, 9)}-{rng.randint(10, 28)}", rng.choice(CATEGORIES),
-         f"{rng.uniform(10, 5000):.2f}", rng.choice(["income", "expense"]), f"op {i}"]
+        [
+            f"2026-0{rng.randint(1, 9)}-{rng.randint(10, 28)}",
+            rng.choice(CATEGORIES),
+            f"{rng.uniform(10, 5000):.2f}",
+            rng.choice(["income", "expense"]),
+            f"op {i}",
+        ]
         for i in range(valid)
     ]
     for i in range(invalid):
@@ -44,8 +49,7 @@ def make_config(base: AppConfig, input_path: Path, out_dir: Path, skip_invalid: 
         base,
         input=replace(base.input, path=input_path),
         output=replace(base.output, directory=out_dir, backup_existing=False),
-        validation=replace(base.validation, skip_invalid=skip_invalid,
-                           allowed_categories=frozenset(CATEGORIES)),
+        validation=replace(base.validation, skip_invalid=skip_invalid, allowed_categories=frozenset(CATEGORIES)),
     )
 
 
@@ -95,10 +99,10 @@ def experiment_streaming_vs_eager(workdir: Path, sizes: tuple[int, ...] = (10_00
     for size in sizes:
         path = write_dataset(workdir / f"big_{size}.csv", size, 0, seed=size)
 
-        def eager_sum() -> Decimal:
+        def eager_sum(path: Path = path) -> Decimal:
             return sum((Decimal(r["amount"]) for r in eager_import(path)), Decimal(0))
 
-        def stream_sum() -> Decimal:
+        def stream_sum(path: Path = path) -> Decimal:
             return sum((Decimal(r["amount"]) for r in streaming_import(path)), Decimal(0))
 
         assert eager_sum() == stream_sum()
@@ -154,9 +158,11 @@ def experiment_config_errors(workdir: Path, valid_config: Path) -> None:
         "неправильний YAML": lambda: load_config(_write(workdir / "bad.yaml", "input: [unclosed")),
         "немає ключа input": lambda: parse_config({k: v for k, v in base.items() if k != "input"}, workdir),
         "min_amount = -5": lambda: parse_config(
-            {**base, "validation": {**base["validation"], "min_amount": -5}}, workdir),
+            {**base, "validation": {**base["validation"], "min_amount": -5}}, workdir
+        ),
         "max_amount = 'abc'": lambda: parse_config(
-            {**base, "validation": {**base["validation"], "max_amount": "abc"}}, workdir),
+            {**base, "validation": {**base["validation"], "max_amount": "abc"}}, workdir
+        ),
     }
     for name, case in cases.items():
         try:
@@ -168,7 +174,7 @@ def experiment_config_errors(workdir: Path, valid_config: Path) -> None:
     config = make_config(load_config(valid_config), workdir / "no_such.csv", workdir / "out_new" / "deep", True)
     try:
         ImportService(config).run()
-    except Exception as error:  # noqa: BLE001 - демонстрація типу винятку
+    except Exception as error:
         print(f"  {'input file відсутній':24} -> {type(error).__name__}: {error}")
     data = write_dataset(workdir / "tiny.csv", 3, 0)
     stats = ImportService(make_config(load_config(valid_config), data, workdir / "created" / "dir", True)).run()

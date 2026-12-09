@@ -89,6 +89,7 @@ ignore = ["RUF001", "RUF002", "RUF003", "B008"]
 python_version = "3.11"
 strict = true
 mypy_path = "src"
+files = ["src", "tests"]
 plugins = ["pydantic.mypy"]
 exclude = ["migrations/"]
 

@@ -46,8 +46,13 @@ class OperationCreate(BaseModel):
 
     model_config = ConfigDict(
         json_schema_extra={
-            "example": {"date": "2026-09-02", "category": "Продукти", "amount": "1850.50",
-                        "type": "expense", "description": "Супермаркет"}
+            "example": {
+                "date": "2026-09-02",
+                "category": "Продукти",
+                "amount": "1850.50",
+                "type": "expense",
+                "description": "Супермаркет",
+            }
         }
     )
 

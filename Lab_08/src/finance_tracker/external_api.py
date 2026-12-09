@@ -43,8 +43,9 @@ class CurrencyClient:
                 async with self.semaphore:  # обмеження кількості одночасних запитів
                     response = await self.client.get(url, timeout=self.timeout)
                 if response.status_code in RETRYABLE_STATUS:
-                    raise httpx.HTTPStatusError(f"status {response.status_code}", request=response.request,
-                                                response=response)
+                    raise httpx.HTTPStatusError(
+                        f"status {response.status_code}", request=response.request, response=response
+                    )
                 response.raise_for_status()
                 return response.json()
             except (httpx.TimeoutException, httpx.TransportError, httpx.HTTPStatusError) as error:
@@ -66,8 +67,7 @@ class CurrencyClient:
         end = date.today()
         start = end - timedelta(days=7)
         # API НБУ очікує прапорець "json" без значення
-        url = (f"{self.base_url}?start={start:%Y%m%d}&end={end:%Y%m%d}&valcode={code}"
-               "&sort=exchangedate&order=desc&json")
+        url = f"{self.base_url}?start={start:%Y%m%d}&end={end:%Y%m%d}&valcode={code}&sort=exchangedate&order=desc&json"
         data = await self._get_json(url)
         if not isinstance(data, list) or not data or "rate" not in data[0]:
             raise ExternalServiceError(f"unexpected response for {currency}")

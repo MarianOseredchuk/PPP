@@ -87,8 +87,12 @@ def test_repository_failure_propagates_and_no_alert(notifier: Mock, config: AppC
 
 @pytest.mark.parametrize(
     ("balance", "income", "expected"),
-    [(Decimal("-1"), Decimal("100"), "deficit"), (Decimal("5"), Decimal("100"), "tight"),
-     (Decimal("10"), Decimal("100"), "healthy"), (Decimal("0"), Decimal("0"), "tight")],
+    [
+        (Decimal("-1"), Decimal("100"), "deficit"),
+        (Decimal("5"), Decimal("100"), "tight"),
+        (Decimal("10"), Decimal("100"), "healthy"),
+        (Decimal("0"), Decimal("0"), "tight"),
+    ],
 )
 def test_classify_balance_branches(balance: Decimal, income: Decimal, expected: str) -> None:
     assert classify_balance(balance, income) == expected
@@ -97,5 +101,10 @@ def test_classify_balance_branches(balance: Decimal, income: Decimal, expected: 
 def test_report_structure(service: FinancialService) -> None:
     service.add_many([Income(1, TODAY, "Зарплата", Decimal("100")), Expense(2, TODAY, "Продукти", Decimal("150"))])
     report = service.report()
-    assert report == {"income": "100.00", "expenses": "150.00", "balance": "-50.00", "status": "deficit",
-                      "by_category": {"Продукти": "150.00"}}
+    assert report == {
+        "income": "100.00",
+        "expenses": "150.00",
+        "balance": "-50.00",
+        "status": "deficit",
+        "by_category": {"Продукти": "150.00"},
+    }

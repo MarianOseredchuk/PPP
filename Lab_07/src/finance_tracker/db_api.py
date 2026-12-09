@@ -24,9 +24,7 @@ def connect(path: Path | str) -> sqlite3.Connection:
     return connection
 
 
-def select_operations(
-    connection: sqlite3.Connection, category: str, start: date, end: date
-) -> list[sqlite3.Row]:
+def select_operations(connection: sqlite3.Connection, category: str, start: date, end: date) -> list[sqlite3.Row]:
     """Parameterized query: значення передаються окремо від SQL — захист від SQL injection."""
     sql = """
         SELECT o.id, o.date, c.name AS category, o.amount, o.type, o.description

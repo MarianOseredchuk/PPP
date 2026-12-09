@@ -43,8 +43,10 @@ def test_dbapi_sum_group_by(seeded: FinanceService, engine: Engine) -> None:
 def test_dbapi_batch_commit_and_rollback(seeded: FinanceService, engine: Engine) -> None:
     path = Path(engine.url.database or "")
     good = [db_api.OperationRow("2026-11-01", "Кафе", "250", "expense", "обід")]
-    bad = [db_api.OperationRow("2026-11-02", "Кафе", "100", "expense"),
-           db_api.OperationRow("2026-11-03", "Кафе", "abc", "expense")]
+    bad = [
+        db_api.OperationRow("2026-11-02", "Кафе", "100", "expense"),
+        db_api.OperationRow("2026-11-03", "Кафе", "abc", "expense"),
+    ]
     with db_api.connect(path) as connection:
         assert db_api.batch_import(connection, good) == 1
         count = connection.execute("SELECT COUNT(*) FROM financial_operations").fetchone()[0]

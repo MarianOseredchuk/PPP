@@ -2,6 +2,7 @@
 
 from datetime import date
 from decimal import Decimal
+from functools import partial
 from pathlib import Path
 
 import httpx
@@ -54,9 +55,14 @@ def test_cache_invalidates_only_affected_periods() -> None:
     september = ("totals", date(2026, 9, 1), date(2026, 9, 30))
     october = ("totals", date(2026, 10, 1), date(2026, 10, 31))
     everything = ("totals", None, None)
+
+    def compute(label: str) -> int:
+        calls.append(label)
+        return 1
+
     for key in (september, october, everything):
-        cache.get_or_compute(key, lambda key=key: calls.append(str(key[1])) or 1)
-    cache.get_or_compute(september, lambda: calls.append("again") or 1)
+        cache.get_or_compute(key, partial(compute, str(key[1])))
+    cache.get_or_compute(september, partial(compute, "again"))
     assert cache.hits == 1 and cache.misses == 3
     cache.invalidate(date(2026, 9, 15))
     assert len(cache) == 1  # залишився лише жовтень

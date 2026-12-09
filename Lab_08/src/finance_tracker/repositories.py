@@ -47,7 +47,7 @@ class CategoryRepository:
             assert category is not None
             return category
 
-    def list(self) -> list[Category]:
+    def list_all(self) -> list[Category]:
         return list(self.session.scalars(select(Category).order_by(Category.name)))
 
     def delete(self, category_id: int) -> None:
@@ -63,9 +63,7 @@ class FinancialOperationRepository:
     def create(
         self, on: date, category: Category, amount: Decimal, op_type: str, description: str | None = None
     ) -> FinancialOperation:
-        operation = FinancialOperation(
-            date=on, category=category, amount=amount, type=op_type, description=description
-        )
+        operation = FinancialOperation(date=on, category=category, amount=amount, type=op_type, description=description)
         self.session.add(operation)
         self.session.flush()
         return operation
@@ -76,7 +74,7 @@ class FinancialOperationRepository:
             raise NotFoundError("FinancialOperation", operation_id)
         return operation
 
-    def list(
+    def search(
         self,
         *,
         op_type: str | None = None,
@@ -105,8 +103,7 @@ class FinancialOperationRepository:
         return int(self.session.scalar(query) or 0)
 
     @staticmethod
-    def _filter(query: Any, op_type: str | None, category_id: int | None, start: date | None,
-                end: date | None) -> Any:
+    def _filter(query: Any, op_type: str | None, category_id: int | None, start: date | None, end: date | None) -> Any:
         if op_type:
             query = query.where(FinancialOperation.type == op_type)
         if category_id:
@@ -138,14 +135,18 @@ class FinancialOperationRepository:
             query = query.where(FinancialOperation.date <= end)
         return Decimal(str(self.session.scalar(query) or 0))
 
-    def expenses_by_category(self, start: date | None = None, end: date | None = None) -> list[tuple[str, Decimal, int]]:
+    def expenses_by_category(
+        self, start: date | None = None, end: date | None = None
+    ) -> list[tuple[str, Decimal, int]]:
         """JOIN + SUM + COUNT + GROUP BY."""
         query = select(Category.name, func.sum(FinancialOperation.amount), func.count(FinancialOperation.id))
         query = self._filter(query.join(FinancialOperation.category), "expense", None, start, end)
         query = query.group_by(Category.name).order_by(func.sum(FinancialOperation.amount).desc())
         return [(name, Decimal(str(total)), count) for name, total, count in self.session.execute(query)]
 
-    def monthly_statistics(self, start: date | None = None, end: date | None = None) -> list[tuple[str, Decimal, Decimal]]:
+    def monthly_statistics(
+        self, start: date | None = None, end: date | None = None
+    ) -> list[tuple[str, Decimal, Decimal]]:
         """Місячна статистика: (YYYY-MM, доходи, витрати)."""
         month = func.strftime("%Y-%m", FinancialOperation.date)
         income = func.sum(func.iif(FinancialOperation.type == "income", FinancialOperation.amount, 0))

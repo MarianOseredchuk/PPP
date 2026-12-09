@@ -46,8 +46,14 @@ class SqliteTransactionRepository:
         with self._connection:
             self._connection.execute(
                 "INSERT INTO transactions VALUES (?, ?, ?, ?, ?, ?)",
-                (transaction.id, transaction.date.isoformat(), transaction.category,
-                 str(transaction.amount), transaction.type.value, transaction.description),
+                (
+                    transaction.id,
+                    transaction.date.isoformat(),
+                    transaction.category,
+                    str(transaction.amount),
+                    transaction.type.value,
+                    transaction.description,
+                ),
             )
 
     def list_all(self) -> list[Transaction]:

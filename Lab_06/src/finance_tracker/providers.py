@@ -2,7 +2,7 @@
 
 import asyncio
 from decimal import Decimal
-from typing import Protocol
+from typing import ClassVar, Protocol
 
 from finance_tracker.exceptions import CurrencyProviderError
 
@@ -18,7 +18,10 @@ class AlertNotifier(Protocol):
 class StaticCurrencyProvider:
     """Демонстраційний provider із фіксованими курсами (імітує мережеву затримку)."""
 
-    RATES = {("UAH", "USD"): Decimal("0.024"), ("UAH", "EUR"): Decimal("0.022")}
+    RATES: ClassVar[dict[tuple[str, str], Decimal]] = {
+        ("UAH", "USD"): Decimal("0.024"),
+        ("UAH", "EUR"): Decimal("0.022"),
+    }
 
     async def get_rate(self, base: str, target: str) -> Decimal:
         await asyncio.sleep(0.01)
