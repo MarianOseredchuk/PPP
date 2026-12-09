@@ -20,7 +20,7 @@
 | 10 | Production Python: packaging, Docker, CI/CD | [Lab_10](Lab_10) | 26 (89% coverage) |
 
 Кожна лабораторна робота — окремий проєкт зі своїм `pyproject.toml`, `README.md`, тестами
-та звітом у каталозі `report/` (`REPORT.md` та `Lab_XX_Oseredchuk.docx`).
+та звітом у каталозі `report/` (`Lab_XX_Oseredchuk.pdf`, `.docx` та `REPORT.md`).
 
 ## Швидкий старт
 

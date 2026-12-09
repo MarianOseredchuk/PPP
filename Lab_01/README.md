@@ -104,7 +104,7 @@ Lab_01/
 
 ## Report
 
-Звіт: [report/REPORT.md](report/REPORT.md) та `report/Lab_01_Oseredchuk.docx`.
+Звіт: [report/REPORT.md](report/REPORT.md) , `report/Lab_01_Oseredchuk.pdf` та `.docx`.
 
 ## Author
 
