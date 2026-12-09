@@ -123,6 +123,23 @@ class FinancialTracker:
                 totals[t.category] = totals[t.category] + t.money
         return dict(sorted(totals.items(), key=lambda item: item[1], reverse=True))
 
+    # ---- функціональність Lab_01: пошук, фільтрація, сортування ----
+    def of_type(self, kind: TransactionType) -> list[Transaction]:
+        return [t for t in self._transactions if t.type is kind]
+
+    def find_by_category(self, category: Category | str) -> list[Transaction]:
+        wanted = category if isinstance(category, Category) else Category(category)
+        return [t for t in self._transactions if t.category == wanted]
+
+    def in_period(self, start: date, end: date) -> list[Transaction]:
+        return [t for t in self._transactions if start <= t.date <= end]
+
+    def sorted_by_amount(self, descending: bool = True) -> list[Transaction]:
+        return sorted(self._transactions, key=lambda t: t.amount, reverse=descending)
+
+    def largest_expense(self) -> Transaction | None:
+        return max(self.of_type(TransactionType.EXPENSE), key=lambda t: t.amount, default=None)
+
     def _sum(self, kind: TransactionType) -> Money:
         total = Money.zero(self.currency)
         for t in self._transactions:

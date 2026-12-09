@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 authors = [{ name = "Осередчук Мар'ян" }]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "mypy>=1.10"]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "mypy>=1.10", "ruff>=0.5"]
 
 [project.scripts]
 finance-tracker = "finance_tracker.main:main"
@@ -25,9 +25,31 @@ finance_tracker = ["py.typed"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = ["-ra"]
+
+[tool.coverage.run]
+branch = true
+source = ["finance_tracker"]
+
+[tool.coverage.report]
+show_missing = true
 
 [tool.mypy]
 python_version = "3.11"
 strict = true
 mypy_path = "src"
 warn_unused_ignores = true
+# `mypy` без аргументів перевіряє пакет, тести і виправлену версію експерименту.
+# experiments/type_errors.py містить НАВМИСНІ помилки: mypy experiments/type_errors.py
+files = ["src", "tests", "experiments/type_errors_fixed.py"]
+exclude = ["experiments/type_errors\\.py$"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = ["experiments/type_errors.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]

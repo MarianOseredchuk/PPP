@@ -3,8 +3,8 @@
 from abc import ABC, abstractmethod
 from typing import Protocol
 
-from finance_tracker.reporters import ConsoleNotifier
 from finance_tracker.protocols import Notifier
+from finance_tracker.reporters import ConsoleNotifier
 
 # ---------- 1. Concrete dependency (A) vs Dependency Injection (B) ----------
 

@@ -1,8 +1,10 @@
 """Generic repository на основі TypeVar з обмеженням (bound)."""
 
-from typing import Generic, Protocol, TypeVar
+from collections.abc import Iterator
+from typing import Generic, Protocol, TypeAlias, TypeVar
 
 from finance_tracker.exceptions import TransactionNotFoundError
+from finance_tracker.models import Transaction
 
 
 class HasId(Protocol):
@@ -36,3 +38,13 @@ class InMemoryRepository(Generic[T]):
 
     def __len__(self) -> int:
         return len(self._items)
+
+    def __iter__(self) -> Iterator[T]:
+        return iter(self._items.values())
+
+    def __contains__(self, item_id: object) -> bool:
+        return item_id in self._items
+
+
+# TypeAlias: репозиторій фінансових операцій (вимога варіанта — repository)
+TransactionRepository: TypeAlias = InMemoryRepository[Transaction]

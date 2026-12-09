@@ -73,7 +73,7 @@ def test_duplicate_rejected() -> None:
 
 
 def test_import_payloads_skips_invalid() -> None:
-    service, tracker, notifier = make_service()
+    service, _tracker, notifier = make_service()
     payloads: list[TransactionPayload] = [
         {"id": 1, "date": "2026-01-01", "category": "Зарплата", "amount": 10, "type": "income"},
         {"id": 2, "date": "2026-01-01", "category": "Їжа", "amount": 0, "type": "expense"},
