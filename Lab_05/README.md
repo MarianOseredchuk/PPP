@@ -48,4 +48,4 @@ python -m pytest -v
 | 100 000 | 0.305 | 0.638 | 44.20 | 0.183 |
 | 500 000 | 2.690 | 3.014 | 221.02 | 0.183 |
 
-Звіт: [report/REPORT.md](report/REPORT.md). Автор: Осередчук Мар'ян, ФеП-33.
+Звіт: [report/Lab_05_Oseredchuk.pdf](report/Lab_05_Oseredchuk.pdf). Автор: Осередчук Мар'ян, ФеП-33.

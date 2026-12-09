@@ -50,4 +50,4 @@ python -m pytest -m integration           # лише integration
 | Flaky test | 3 з 10 запусків пройшли; версія з `random.Random(42)` стабільна |
 | tmp_path isolation | кожен запуск отримує порожній каталог |
 
-Звіт: [report/REPORT.md](report/REPORT.md). Автор: Осередчук Мар'ян, ФеП-33.
+Звіт: [report/Lab_06_Oseredchuk.pdf](report/Lab_06_Oseredchuk.pdf). Автор: Осередчук Мар'ян, ФеП-33.

@@ -127,4 +127,4 @@ Lab_10/
 └── tests/ (conftest.py, test_api.py, test_config.py, test_health.py, test_persistence.py)
 ```
 
-Ліцензія MIT. Автор: Осередчук Мар'ян, ФеП-33. Звіт: [report/REPORT.md](report/REPORT.md).
+Ліцензія MIT. Автор: Осередчук Мар'ян, ФеП-33. Звіт: [report/Lab_10_Oseredchuk.pdf](report/Lab_10_Oseredchuk.pdf).

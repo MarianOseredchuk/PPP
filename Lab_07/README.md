@@ -39,4 +39,4 @@ python -m pytest -v                      # 20 integration tests на окрем�
 
 Змінна `FINANCE_DB_URL` задає БД (за замовчуванням `sqlite:///data/finance.db`).
 
-Звіт: [report/REPORT.md](report/REPORT.md). Автор: Осередчук Мар'ян, ФеП-33.
+Звіт: [report/Lab_07_Oseredchuk.pdf](report/Lab_07_Oseredchuk.pdf). Автор: Осередчук Мар'ян, ФеП-33.

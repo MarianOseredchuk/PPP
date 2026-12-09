@@ -45,4 +45,4 @@ python -m pytest -v                      # 17 тестів правильнос�
 Bottleneck (cProfile): `Operation.month` — 500 036 викликів, 0.317 s із 0.804 s; `monthly_statistics` — 86% часу.
 Повний CSV: [benchmarks/results/benchmark_results.csv](benchmarks/results/benchmark_results.csv), графіки — у тій самій папці.
 
-Звіт: [report/REPORT.md](report/REPORT.md). Автор: Осередчук Мар'ян, ФеП-33.
+Звіт: [report/Lab_09_Oseredchuk.pdf](report/Lab_09_Oseredchuk.pdf). Автор: Осередчук Мар'ян, ФеП-33.

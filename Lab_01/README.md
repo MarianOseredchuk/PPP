@@ -88,7 +88,7 @@ Lab_01/
 ├── .gitignore
 ├── pyproject.toml
 ├── README.md
-├── report/                 # звіт (REPORT.md, .docx)
+├── report/                 # звіт (PDF)
 ├── src/
 │   └── finance_tracker/
 │       ├── __init__.py     # версія пакета
@@ -104,7 +104,7 @@ Lab_01/
 
 ## Report
 
-Звіт: [report/REPORT.md](report/REPORT.md) , `report/Lab_01_Oseredchuk.pdf` та `.docx`.
+Звіт: [report/Lab_01_Oseredchuk.pdf](report/Lab_01_Oseredchuk.pdf).
 
 ## Author
 

@@ -48,4 +48,4 @@ GET /statistics/balance?start=2026-09-01&end=2026-09-30 -> 200 {"kind": "balance
 GET /statistics/balance/converted?currency=USD -> 200 {"balance_uah": "46889.50", "currency": "USD", "rate": "45.1173", "converted": "1039.28", "source": "bank.gov.ua"}
 ```
 
-Звіт: [report/REPORT.md](report/REPORT.md). Автор: Осередчук Мар'ян, ФеП-33.
+Звіт: [report/Lab_08_Oseredchuk.pdf](report/Lab_08_Oseredchuk.pdf). Автор: Осередчук Мар'ян, ФеП-33.

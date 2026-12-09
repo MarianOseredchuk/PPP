@@ -69,4 +69,4 @@ Lab_02/
 └── tests/test_processing.py
 ```
 
-Звіт: [report/REPORT.md](report/REPORT.md). Автор: Осередчук Мар'ян, ФеП-33.
+Звіт: [report/Lab_02_Oseredchuk.pdf](report/Lab_02_Oseredchuk.pdf). Автор: Осередчук Мар'ян, ФеП-33.

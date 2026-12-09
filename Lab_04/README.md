@@ -49,4 +49,4 @@ experiments\type_errors.py:21: error: Argument 1 to "add" of "InMemoryRepository
 Found 3 errors in 1 file (checked 1 source file)
 ```
 
-Звіт: [report/REPORT.md](report/REPORT.md). Автор: Осередчук Мар'ян, ФеП-33.
+Звіт: [report/Lab_04_Oseredchuk.pdf](report/Lab_04_Oseredchuk.pdf). Автор: Осередчук Мар'ян, ФеП-33.
